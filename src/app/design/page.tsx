@@ -123,7 +123,7 @@ function Showcase({ id }: { id: string }) {
           <Badge tone="neutral">Free Preview</Badge>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <StatChip value="40+" label="Video lessons" />
+          <StatChip value="24" label="Video lessons" />
           <StatChip value="300+" label="AI prompts" />
           <StatChip value="₹0" label="Tools ka kharcha" />
           <SpeedTrails />
@@ -155,7 +155,7 @@ function Showcase({ id }: { id: string }) {
             name="Course"
             price="₹499"
             priceNote="one-time"
-            inclusions={["40+ video lessons", "300+ prompt pack", "PDF guide + story templates"]}
+            inclusions={["24 video lessons (~80 min)", "300+ prompt pack", "PDF guide + story templates"]}
             cta={
               <Button variant="secondary" block>
                 Basic Lo
@@ -179,7 +179,7 @@ function Showcase({ id }: { id: string }) {
           tiers={["Basic", "Pro", "Done-with-you"]}
           featuredIndex={1}
           rows={[
-            { feature: "Video lessons", values: ["40+", "40+", "40+"] },
+            { feature: "Video lessons", values: ["24", "24", "24"] },
             { feature: "Prompt pack", values: [true, true, true] },
             { feature: "Community", values: [false, true, true] },
             { feature: "1-on-1 calls", values: [false, false, true] },

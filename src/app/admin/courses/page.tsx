@@ -27,6 +27,7 @@ export default async function AdminCourses() {
                     <input name="title" defaultValue={l.title} className="field min-h-10" aria-label="Lesson title" />
                     <select name="videoProvider" defaultValue={l.videoProvider} className="field min-h-10" aria-label="Video provider">
                       <option value="mux">Mux</option>
+                      <option value="r2">R2 Direct</option>
                       <option value="hls">Self HLS</option>
                       <option value="demo">Demo</option>
                     </select>

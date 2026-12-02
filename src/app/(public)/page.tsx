@@ -183,16 +183,17 @@ export default async function LandingPage() {
   const days = settings.refundWindowDays;
   const wa = supportWhatsappHref(settings);
 
-  // Real numbers from the course itself.
+  // Real numbers from the course itself. Worksheets (durationSec === 0) are excluded from counts.
   const lessons = course?.modules.flatMap((m) => m.lessons) ?? [];
-  const totalMin = Math.round(lessons.reduce((s, l) => s + l.durationSec, 0) / 60);
+  const videoLessons = lessons.filter((l) => l.durationSec > 0);
+  const totalMin = Math.round(videoLessons.reduce((s, l) => s + l.durationSec, 0) / 60);
   const freeLesson = lessons.find((l) => l.isFreePreview);
   const freeHref = freeLesson ? "/free-lesson" : null;
   const showStudentCount = proof.students >= settings.studentCountThreshold;
   const maxCommissionPct = Math.round(Math.max(0, ...tiers.map((t) => t.product.defaultCommissionBps)) / 100);
 
   const stats = [
-    ...(lessons.length ? [{ value: String(lessons.length), label: c.hero.lessonsLabel }] : []),
+    ...(videoLessons.length ? [{ value: String(videoLessons.length), label: c.hero.lessonsLabel }] : []),
     ...c.hero.stats,
     ...(showStudentCount ? [{ value: `${proof.students.toLocaleString("en-IN")}+`, label: c.hero.studentsLabel }] : []),
   ];
@@ -200,7 +201,7 @@ export default async function LandingPage() {
 
   const heroHasReel = !!(c.hero.videoUrl && c.hero.posterUrl);
   const curriculumChips = c.curriculum.summary
-    .replace("{lessons}", String(lessons.length))
+    .replace("{lessons}", String(videoLessons.length))
     .replace("{min}", String(totalMin))
     .split("•")
     .map((x) => x.trim())
@@ -457,8 +458,21 @@ export default async function LandingPage() {
         </div>
       </section>
 
+      {/* 5b. STUDENT VIDEOS — shown between How It Works and Curriculum so viewers see real results before committing */}
+      {studentWall.length > 0 && (
+        <section id="student-videos" className="section-y relative scroll-mt-16 overflow-hidden">
+          <div className="container-page">
+            <SectionHeader eyebrow={wallCopy.students.eyebrow} heading={wallCopy.students.title} sub={wallCopy.students.sub} className="reveal" />
+          </div>
+          <div className="mt-8 md:mt-10">
+            <VideoWall videos={studentWall} playLabel={wallCopy.play} closeLabel={wallCopy.close} />
+          </div>
+          <p className="type-small container-page mt-5 text-ink-muted">{ui.testimonial.resultsVary}</p>
+        </section>
+      )}
+
       {/* 6. CURRICULUM — summary chips, then the modules inside one raised panel */}
-      {course && lessons.length > 0 && (
+      {course && videoLessons.length > 0 && (
         <Section id="curriculum" bend="left">
           <SectionHeader eyebrow={c.curriculum.eyebrow} heading={c.curriculum.title} className="reveal" />
           <ul className="reveal mt-6 flex flex-wrap justify-center gap-2 md:justify-start">
@@ -470,12 +484,14 @@ export default async function LandingPage() {
           </ul>
           <div className="reveal mt-8 rounded-sheet border border-line bg-surface-raised p-4 md:p-8 shadow-card">
             <Accordion>
-              {course.modules.map((m, i) => (
+              {course.modules.map((m, i) => {
+                const modMin = Math.round(m.lessons.filter((l) => l.durationSec > 0).reduce((s, l) => s + l.durationSec, 0) / 60);
+                return (
                 <CurriculumModule
                   key={m.id}
                   group="curriculum"
                   defaultOpen={i === 0}
-                  title={c.curriculum.moduleLabel.replace("{n}", String(i + 1)).replace("{title}", m.title)}
+                  title={`${c.curriculum.moduleLabel.replace("{n}", String(m.position)).replace("{title}", m.title)}${modMin > 0 ? ` · ${modMin} min` : ""}`}
                   lessons={m.lessons.map((l) => ({
                     title: l.title,
                     minutes: Math.round(l.durationSec / 60) || undefined,
@@ -483,7 +499,7 @@ export default async function LandingPage() {
                     href: l.isFreePreview ? `/preview/${l.id}` : undefined,
                   }))}
                 />
-              ))}
+              );})}
             </Accordion>
           </div>
         </Section>
@@ -518,18 +534,6 @@ export default async function LandingPage() {
         </div>
       </Section>
 
-      {/* 7b. STUDENT VIDEOS — one row in saved order, drifts slowly, swipe back anytime; tap plays in place. Hidden until the files are live. */}
-      {studentWall.length > 0 && (
-        <section id="student-videos" className="section-y relative scroll-mt-16 overflow-hidden">
-          <div className="container-page">
-            <SectionHeader eyebrow={wallCopy.students.eyebrow} heading={wallCopy.students.title} sub={wallCopy.students.sub} className="reveal" />
-          </div>
-          <div className="mt-8 md:mt-10">
-            <VideoWall videos={studentWall} playLabel={wallCopy.play} closeLabel={wallCopy.close} />
-          </div>
-          <p className="type-small container-page mt-5 text-ink-muted">{ui.testimonial.resultsVary}</p>
-        </section>
-      )}
 
       {/* 8. STUDENT RESULTS — real only, hidden until at least 3 exist */}
       {proof.testimonials.length >= 3 && (
@@ -680,7 +684,7 @@ export default async function LandingPage() {
             </div>
             <ul className="mt-2 grid w-full max-w-xl grid-cols-3">
               {[
-                { icon: CirclePlay, text: `${lessons.length || 40}+ ${c.hero.lessonsLabel}` },
+                { icon: CirclePlay, text: `${videoLessons.length || 24}+ ${c.hero.lessonsLabel}` },
                 { icon: Cpu, text: c.hero.stats[0] ? `${c.hero.stats[0].value} ${c.hero.stats[0].label}` : "" },
                 { icon: ShieldCheck, text: c.finalCta.lifetime },
               ]

@@ -17,7 +17,7 @@ const MuxPlayer = dynamic(() => import("@mux/mux-player-react"), { ssr: false, l
 
 type Source =
   | { provider: "mux"; playbackId: string; tokens: { playback?: string; thumbnail?: string; storyboard?: string } }
-  | { provider: "hls" | "demo"; src: string };
+  | { provider: "hls" | "demo" | "r2"; src: string };
 
 const SPOTS = [
   { top: "8%", left: "6%" },

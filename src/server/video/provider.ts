@@ -13,7 +13,7 @@ import { env } from "@/lib/env";
 
 export type PlaybackSource =
   | { provider: "mux"; playbackId: string; tokens: { playback?: string; thumbnail?: string; storyboard?: string } }
-  | { provider: "hls" | "demo"; src: string };
+  | { provider: "hls" | "demo" | "r2"; src: string };
 
 export interface VideoProvider {
   getPlayback(ref: string): Promise<PlaybackSource>;
@@ -52,9 +52,17 @@ class SelfHostedHlsProvider implements VideoProvider {
   }
 }
 
+/** Direct R2 public URL — MP4 passed straight to the player as `src`. */
+class R2Provider implements VideoProvider {
+  async getPlayback(url: string): Promise<PlaybackSource> {
+    return { provider: "r2", src: url };
+  }
+}
+
 export function videoProviderFor(lesson: { videoProvider: string; videoRef: string | null }): { provider: VideoProvider; ref: string } {
   const muxReady = !!(env.mux.signingKeyId && env.mux.signingKeyPrivate);
   if (lesson.videoProvider === "mux" && lesson.videoRef && muxReady) return { provider: new MuxProvider(), ref: lesson.videoRef };
   if (lesson.videoProvider === "hls" && lesson.videoRef) return { provider: new SelfHostedHlsProvider(), ref: lesson.videoRef };
+  if (lesson.videoProvider === "r2" && lesson.videoRef) return { provider: new R2Provider(), ref: lesson.videoRef };
   return { provider: new DemoProvider(), ref: "" };
 }

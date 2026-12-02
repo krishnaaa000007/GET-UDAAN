@@ -2,7 +2,7 @@
  * DEMO DATA — so every dashboard has something to show.
  *   npm run db:seed        (safe to re-run: it wipes and recreates demo data)
  *
- * Creates: admin (ADMIN_EMAIL), 1 course (7 modules / 40 lessons), Basic/Pro/Done-with-you
+ * Creates: admin (ADMIN_EMAIL), 1 course (7 modules / 24 lessons + 4 worksheets), Basic/Pro/Done-with-you
  * tiers + an order-bump add-on, 2 partners (1 approved with sales, 1 pending),
  * leads, paid/refunded orders with commissions in every state, and an abandoned cart.
  *
@@ -13,20 +13,11 @@ import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { computeOrderCommission } from "../src/server/commission";
+import { CURRICULUM, VIDEO_LESSON_COUNT, TOTAL_MINUTES } from "../src/content/curriculum";
 
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }) });
 const DAY = 86_400_000;
 const ago = (days: number) => new Date(Date.now() - days * DAY);
-
-const CURRICULUM: { title: string; minTier?: "BASIC" | "PRO"; lessons: string[]; upsellAfterLast?: string }[] = [
-  { title: "Shuruaat: Viral AI Reels ka game", lessons: ["Welcome! Course kaise use karein", "AI animal gangster reels kyun viral hoti hain", "Free tools ki list (sab phone pe)", "Apna niche aur character chuno", "Pehli reel ka plan — 10 minute mein"] },
-  { title: "Character design: Apna 'Bhai' banao", lessons: ["Character ka look: face, outfit, attitude", "Image prompts — basics se pro tak", "Ek hi character har image mein same kaise rakhein", "Side characters aur villain", "Background aur mood (mafia, city, jungle)", "Thumbnail-worthy poses"] },
-  { title: "Story likhna: Hook se climax tak", lessons: ["3-second hook formula", "Mafia/action story templates", "Dialogue likhna (Hinglish punchlines)", "Cliffhanger se series banana", "AI se script likhwana — sahi prompt", "Comment bait bina cringe ke"] },
-  { title: "Animation: Images ko video banao", lessons: ["Free image-to-video tools", "Camera movement prompts", "Lip-sync aur expressions", "Action scenes (chase, fight) safely", "Common errors aur fix", "Phone pe poora workflow"] },
-  { title: "Voice, music aur editing", lessons: ["AI voiceover — free options", "Bhai wali deep voice setup", "Background music aur copyright", "CapCut editing — fast cuts", "Subtitles jo retention badhaye", "Export settings (720p/1080p) for Instagram"] },
-  { title: "Posting aur growth", lessons: ["Best posting time aur frequency", "Captions, hashtags, cover", "Series strategy: followers wapas aate hain", "Analytics padhna — kya kaam kar raha hai", "Collab aur shoutouts", "Shadowban myths vs reality"] },
-  { title: "Kamai: Brand deals, monetization, clients", upsellAfterLast: "pro", lessons: ["Kamai ke tarike (honest — results vary)", "Brand sponsorship: rate card aur pitch DM", "YouTube Shorts / Facebook monetization basics", "Client work: dusron ke liye reels banao", "Aage kya? Apna system banao"] },
-];
 
 async function wipe() {
   // Order matters (foreign keys). Only demo-ish tables; settings & content are kept.
@@ -77,27 +68,23 @@ async function main() {
       slug: "ai-reels-masterclass",
       title: "AI Animal Reels Masterclass",
       subtitle: "Phone se, free AI tools se — viral 'Bhai' reels banana seekho",
-      description: "40 video lessons (~320 min), 300+ prompts, PDF guide, story templates aur income module.",
+      description: `${VIDEO_LESSON_COUNT} video lessons (~${TOTAL_MINUTES} min), 300+ prompts, PDF guide, story templates aur income module.`,
       published: true,
     },
   });
-  let lessonCount = 0;
-  for (const [mi, m] of CURRICULUM.entries()) {
-    const mod = await db.module.create({ data: { courseId: course.id, title: m.title, position: mi + 1, minTier: m.minTier ?? "BASIC" } });
-    for (const [li, title] of m.lessons.entries()) {
-      lessonCount++;
-      const isLast = li === m.lessons.length - 1;
+  for (const m of CURRICULUM) {
+    const mod = await db.module.create({ data: { courseId: course.id, title: m.title, position: m.position, minTier: "BASIC" } });
+    for (const [li, l] of m.lessons.entries()) {
       await db.lesson.create({
         data: {
           moduleId: mod.id,
-          title,
+          title: l.title,
           position: li + 1,
-          durationSec: 360 + ((lessonCount * 37) % 240),
-          isFreePreview: lessonCount === 1 || lessonCount === 2,
+          durationSec: l.durationSec,
+          isFreePreview: !!l.isFreePreview,
           videoProvider: "mux",
-          videoRef: null, // add your Mux playback ID in Admin → Courses
-          body: lessonCount === 1 ? "Is lesson ke neeche downloads section mein PDF guide aur prompt pack milega." : null,
-          upsellProductSlug: isLast && m.upsellAfterLast ? m.upsellAfterLast : null,
+          videoRef: null,
+          body: l.isFreePreview ? "Is lesson ke neeche downloads section mein 20 free prompts milenge." : null,
         },
       });
     }
@@ -127,7 +114,7 @@ async function main() {
         prices: { create: [{ amountPaise: p.price, startsAt: ago(60) }] },
       },
     });
-  const basic = await mk({ slug: "basic", name: "Pro", kind: "COURSE_TIER", tier: "BASIC", price: 49900, commission: 5000, position: 1, tagline: "Seekhna shuru karo", features: ["40 video lessons (~320 min)", "300+ prompt pack", "PDF guide + story templates", "Income module", "Lifetime access"] });
+  const basic = await mk({ slug: "basic", name: "Pro", kind: "COURSE_TIER", tier: "BASIC", price: 49900, commission: 5000, position: 1, tagline: "Seekhna shuru karo", features: [`${VIDEO_LESSON_COUNT} video lessons (~${TOTAL_MINUTES} min)`, "300+ prompt pack", "PDF guide + story templates", "Income module", "Lifetime access"] });
   const pro = await mk({ slug: "pro", name: "Done-for-you", kind: "COURSE_TIER", tier: "PRO", price: 149900, commission: 5000, position: 2, tagline: "Team ke saath page grow karo", features: ["Pro ka sab kuch", "Humari team ke saath page grow karo", "Aapke content ka analysis + feedback", "Content refine karne mein madad", "Private community (Telegram)", "Har mahine naye prompts", "Monthly live Q&A"] });
   const dwy = await mk({ slug: "done-with-you", name: "Done-with-you", kind: "SERVICE", tier: "DONE_WITH_YOU", price: 1499900, commission: 2500, position: 3, tagline: "Humari team aapka page banayegi", features: ["Pro ka sab kuch", "Character design by our team", "Pehli 5 videos saath mein", "Page setup + 30-din growth plan", "2 one-on-one calls"] });
   // The Rs 14,999 service is no longer sold (2026-11-20); kept switched off so old demo orders still make sense.
@@ -248,7 +235,7 @@ async function main() {
     await db.lessonProgress.create({ data: { userId: demo.id, lessonId: l.id, positionSec: i < 3 ? l.durationSec : 120, completedAt: i < 3 ? ago(1) : null } });
   }
 
-  console.log(`✅ Seeded: ${lessonCount} lessons, 4 products, 2 partners, ${plan.length} orders, 24 leads, 2 checkouts.`);
+  console.log(`✅ Seeded: ${VIDEO_LESSON_COUNT} lessons, 4 products, 2 partners, ${plan.length} orders, 24 leads, 2 checkouts.`);
   console.log(`   Admin login: ${adminEmail}`);
   console.log("   Partner login: lionbhai.partner@example.com   Student login: student@example.com");
   console.log("   (Login codes are printed in the dev-server terminal and saved in .local-mail/)");

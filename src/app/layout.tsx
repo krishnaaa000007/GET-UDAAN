@@ -15,7 +15,7 @@ const poppins = Poppins({ weight: ["400", "500", "600", "700"], subsets: ["latin
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: { default: "Get Udaan — Phone se Viral tak", template: "%s · Get Udaan" },
-  description: "Sirf phone aur free AI tools se apna viral AI reel page banao — step by step, Hinglish mein. 40 lessons, 300+ prompts, income module.",
+  description: "Sirf phone aur free AI tools se apna viral AI reel page banao — step by step, Hinglish mein. 24 lessons, 300+ prompts, income module.",
   openGraph: { siteName: "Get Udaan", locale: "en_IN", type: "website" },
 };
 
