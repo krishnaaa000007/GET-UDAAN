@@ -6,14 +6,20 @@
  * Cached and refreshed every 5 minutes (and instantly when Admin saves content/prices).
  */
 import Image from "next/image";
+import Link from "next/link";
 import {
+  ArrowRight,
+  BookOpen,
   Briefcase,
+  ChartColumn,
   Check,
   CirclePlay,
   Cpu,
+  Download,
   FileText,
   Handshake,
   IndianRupee,
+  Layers,
   LayoutTemplate,
   Lightbulb,
   Play,
@@ -25,6 +31,7 @@ import {
   Tag,
   Ticket,
   TrendingDown,
+  User,
   Users,
   Video,
   Wallet,
@@ -39,7 +46,8 @@ import { FlightPath } from "@/components/theme/flight-path";
 import { PhoneMockup } from "@/components/ui/phone-mockup";
 import { Accordion, AccordionItem, CurriculumModule } from "@/components/ui/accordion";
 import { Badge, Emphasis, GuaranteeBox, HandUnderline, Highlight, IncomeDisclaimer, SectionHeader, Sparks, SpeedTrails, StatChip, TrustRow } from "@/components/ui/basics";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClass } from "@/components/ui/button";
+import { landingDefaults } from "@/content/landing";
 import { PriceCard, TestimonialCard, TierCompareTable } from "@/components/ui/commerce";
 import { Countdown, RecentPurchaseToast, StickyBuyBar } from "@/components/ui/interactive";
 import { cn } from "@/lib/cn";
@@ -73,6 +81,10 @@ const ICONS: Record<string, LucideIcon> = {
   "file-text": FileText,
   "layout-template": LayoutTemplate,
   "indian-rupee": IndianRupee,
+  download: Download,
+  "book-open": BookOpen,
+  layers: Layers,
+  "chart-column": ChartColumn,
 };
 const Icon = ({ name, className }: { name: string; className?: string }) => {
   const I = ICONS[name] ?? Sparkles;
@@ -229,19 +241,50 @@ export default async function LandingPage() {
                 <HandNote className="absolute top-[8%] right-[6%] text-[22px]">{c.hero.handNote}</HandNote>
               </div>
             )}
-            <Badge tone="gold" className="type-body-s relative !font-semibold">
+            <Badge tone="gold" className="type-body-s relative !font-semibold lg:!px-5 lg:!py-2 lg:uppercase">
               <Play aria-hidden className="size-4 fill-current" />
               {mc.eyebrow}
             </Badge>
             <div className="relative mt-5 flex items-start">
-              <h1 className={cn("type-display-xl relative text-ink", c.hero.personUrl && "max-sm:max-w-[72%] max-sm:!text-[46px]")}>
-                <Highlight text={c.hero.headline} />
+              <h1 className={cn("type-display-xl relative text-ink lg:!text-[clamp(52px,5.1vw,74px)] lg:!leading-[1.08]", c.hero.personUrl && "max-sm:max-w-[72%] max-sm:!text-[46px]")}>
+                <span className="lg:hidden">
+                  <Highlight text={c.hero.headline} />
+                </span>
+                {/* Desktop: three lines ("Phone se / VIRAL / REELS banao"), the brushed word in italics */}
+                <span className="hidden whitespace-pre lg:inline [&_.hl-brush]:italic">
+                  <Highlight text={c.hero.headlineDesktop} />
+                </span>
               </h1>
               <Sparks className="mt-1 -ml-2 hidden size-16 flex-none sm:block" />
             </div>
             <p className={cn("type-body-lg relative mt-6 max-w-[38ch] text-ink lg:text-[22px] lg:leading-[1.5]", c.hero.personUrl && "max-sm:mt-8")}>
               <Emphasis text={c.hero.sub} />
             </p>
+
+            {/* Desktop only: masterclass button + curriculum link, then the creators line */}
+            <div className="relative mt-8 hidden items-center gap-7 lg:flex">
+              <Button href="/masterclass" size="lg" arrow data-cta="hero_masterclass" className="!min-w-0 !px-7">
+                <Play aria-hidden className="mr-1 inline size-5 fill-current align-[-3px]" />
+                {c.hero.masterclassCta}
+              </Button>
+              <a href="#curriculum" className="type-button group/cl inline-flex items-center gap-2 font-semibold text-ink underline decoration-gold decoration-[3px] underline-offset-[10px] hover:decoration-gold-deep">
+                {c.hero.curriculumLink}
+                <ArrowRight aria-hidden className="size-4 transition-transform group-hover/cl:translate-x-1" strokeWidth={2.5} />
+              </a>
+            </div>
+            <div className="relative mt-7 hidden items-center gap-4 lg:flex">
+              <span aria-hidden className="flex -space-x-3">
+                {["bg-gold-chip", "bg-gold-soft", "bg-surface-raised-2"].map((bg) => (
+                  <span key={bg} className={cn("grid size-11 place-items-center rounded-pill border-2 border-surface-raised shadow-card", bg)}>
+                    <User className="size-5 text-ink" />
+                  </span>
+                ))}
+              </span>
+              <span aria-hidden className="h-8 w-px bg-line" />
+              <p className="type-body text-ink">
+                <strong className="font-bold">{c.hero.creators.count}</strong> {c.hero.creators.label}
+              </p>
+            </div>
           </div>
 
           {/* The masterclass video in a white frame with a warm glow (reference 3). */}
@@ -253,13 +296,62 @@ export default async function LandingPage() {
                 <MasterclassVideo video={masterclass.video} title={mc.meta.title} className="rounded-none border-0 bg-bezel" />
               </div>
             </div>
-            <Sparks flip className="absolute -right-5 -bottom-10 size-12 rotate-12" />
+            {/* The course's free lesson 0.1, right under the masterclass: a navy card so it stands out on cream */}
+            {freeLesson && freeHref && (
+              <div data-theme="night" className="relative mt-5 flex flex-col gap-4 rounded-lg bg-surface p-5 shadow-lift lg:mt-6">
+                <div className="flex items-start gap-4">
+                  <span aria-hidden className="grid size-12 flex-none place-items-center rounded-md bg-gold text-on-gold">
+                    <Play className="size-6 fill-current" />
+                  </span>
+                  <div className="flex min-w-0 flex-1 flex-col gap-1">
+                    <span className="type-label text-gold-text">{c.hero.course.chip}</span>
+                    <p className="type-title text-ink">{freeLesson.title}</p>
+                    <p className="type-small text-ink-muted">
+                      {c.hero.course.lead} • {c.hero.course.note.replace("{min}", String(Math.max(1, Math.round(freeLesson.durationSec / 60))))}
+                    </p>
+                  </div>
+                </div>
+                <Link
+                  href={freeHref}
+                  data-cta="hero_course_lesson_01"
+                  className={buttonClass({ variant: "secondary", size: "lg", block: true, className: "group/btn !min-w-0 !border-transparent !bg-ink !px-4 font-bold whitespace-nowrap !text-surface hover:!bg-gold hover:!text-on-gold sm:!px-6" })}
+                >
+                  <Play aria-hidden className="size-5 fill-current" />
+                  <span>{c.hero.course.cta}</span>
+                  <ArrowRight aria-hidden className="size-5 transition-transform group-hover/btn:translate-x-1" strokeWidth={2.5} />
+                </Link>
+              </div>
+            )}
+            <Sparks flip className="absolute -right-5 -bottom-10 size-12 rotate-12 max-lg:hidden" />
           </div>
 
           {/* The offer: phones = centred card with a big brushed "10% off"; desktop = wide card with art on the right. */}
           <div className="flex flex-col lg:col-start-1 lg:row-start-2 lg:self-start">
+            {masterclass.offer && (
+              <Link
+                href={masterclass.checkoutHref}
+                data-cta="hero_offer_card"
+                className="relative hidden w-fit items-center gap-6 rounded-lg border-2 border-gold/60 bg-surface-raised/90 py-4 pr-8 pl-4 shadow-card transition-transform duration-200 hover:-translate-y-0.5 lg:flex"
+              >
+                <span className="flex items-center gap-3 rounded-md bg-gold-chip px-4 py-3 text-on-gold">
+                  <Ticket aria-hidden className="size-7" />
+                  <span className="flex flex-col leading-tight">
+                    <span className="text-[14px] font-medium">{mc.offer.chip.replace("{code}", "").trim()}</span>
+                    <span className="font-display text-[24px] font-extrabold">{masterclass.offer.code}</span>
+                  </span>
+                </span>
+                <span aria-hidden className="h-14 w-px bg-line" />
+                <span className="flex flex-col">
+                  <span className="type-body font-semibold text-ink">{mc.offer.lead}</span>
+                  <span className="type-display !text-[40px] whitespace-nowrap">
+                    <Highlight text={`*${mc.offer.highlight.replace("{pct}", String(masterclass.offer.pct))}*`} />
+                  </span>
+                </span>
+                <Sparks className="absolute -top-4 right-2 size-9" />
+              </Link>
+            )}
             {masterclass.offer ? (
-              <div className="relative mt-4 flex w-full flex-col items-center gap-3 rounded-lg border-2 border-gold/60 bg-gradient-to-br from-gold-soft via-gold-soft/70 to-surface-raised px-5 pt-9 pb-6 text-center shadow-card sm:mt-0 sm:items-start sm:pt-5 sm:pr-40 sm:text-left md:p-6 md:pr-44">
+              <div className="relative mt-4 flex w-full flex-col items-center gap-3 rounded-lg border-2 border-gold/60 bg-gradient-to-br from-gold-soft via-gold-soft/70 to-surface-raised px-5 pt-9 pb-6 text-center shadow-card sm:mt-0 sm:items-start sm:pt-5 sm:pr-40 sm:text-left md:p-6 md:pr-44 lg:hidden">
                 <Badge tone="solid" className="type-body-s absolute -top-5 left-1/2 -translate-x-1/2 !px-5 !py-2 !text-[17px] !font-bold whitespace-nowrap sm:static sm:translate-x-0 sm:!text-[15px]">
                   <Ticket aria-hidden className="size-5" />
                   {mc.offer.chip.replace("{code}", masterclass.offer.code)}
@@ -283,7 +375,7 @@ export default async function LandingPage() {
                 <OfferArt className="pointer-events-none absolute top-1/2 right-1 hidden w-40 -translate-y-1/2 sm:block md:w-44" />
               </div>
             ) : (
-              <Button href={entryHref} size="lg" block arrow data-cta="hero_primary" className="sm:w-auto sm:self-start">
+              <Button href={entryHref} size="lg" block arrow data-cta="hero_primary" className="sm:w-auto sm:self-start lg:hidden">
                 {heroCta}
               </Button>
             )}
@@ -505,9 +597,42 @@ export default async function LandingPage() {
 
       {/* 7. BONUSES — product covers, slightly fanned */}
       <Section bend="right">
-        <div className="rounded-sheet bg-gold-soft p-6 md:p-12">
-          <SectionHeader eyebrow={c.bonuses.eyebrow} heading={c.bonuses.title} className="reveal" />
-          <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 md:gap-6">
+        <div className="rounded-sheet bg-gold-soft p-6 md:p-12 lg:bg-transparent lg:p-0">
+          <div className="relative w-fit max-lg:w-full">
+            <SectionHeader eyebrow={c.bonuses.eyebrow} heading={c.bonuses.title} className="reveal" />
+            <Sparks className="absolute -top-1 -right-12 hidden size-12 rotate-12 lg:block" />
+          </div>
+          {/* Desktop: picture cards with a label pill (reference design) */}
+          <ul className="mt-10 hidden grid-cols-4 gap-6 lg:grid">
+            {c.bonuses.items.map((b, i) => {
+              const d = landingDefaults.bonuses.items[i];
+              const image = b.image ?? d?.image;
+              const tag = b.tag ?? d?.tag;
+              const tagIcon = b.tagIcon ?? d?.tagIcon ?? "sparkles";
+              return (
+                <li key={b.title} className="reveal flex flex-col rounded-[24px] border border-gold/50 bg-gradient-to-b from-gold-soft to-surface-raised p-3 pb-5 shadow-card transition-transform duration-200 hover:-translate-y-0.5">
+                  {image ? (
+                    <Image src={image} alt="" width={640} height={471} sizes="270px" className="aspect-[640/471] h-auto w-full rounded-[18px] object-cover" />
+                  ) : (
+                    <span aria-hidden className="grid aspect-[640/471] place-items-center rounded-[18px] bg-gold-soft">
+                      <Icon name={b.icon} className="size-12 text-gold-text" />
+                    </span>
+                  )}
+                  <div className="flex flex-1 flex-col px-3">
+                    <h3 className="mt-5 font-display text-[26px] leading-[1.15] font-extrabold text-ink">{b.title}</h3>
+                    <p className="type-body mt-2 flex-1 text-ink-muted">{b.desc}</p>
+                    {tag && (
+                      <span className="mt-5 flex items-center justify-center gap-2.5 rounded-pill bg-gradient-to-r from-gold-chip to-gold-soft px-4 py-3 text-[15px] font-semibold text-ink">
+                        <Icon name={tagIcon} className="size-5" />
+                        {tag}
+                      </span>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 md:gap-6 lg:hidden">
             {c.bonuses.items.map((b, i) => (
               <li key={b.title} className="reveal flex flex-col gap-3">
                 <div

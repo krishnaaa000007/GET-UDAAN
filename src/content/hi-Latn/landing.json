@@ -2,6 +2,19 @@
   "hero": {
     "eyebrow": "Hinglish • Phone se • Free tools",
     "headline": "Phone se *viral* tak",
+    "headlineDesktop": "Phone se\n*VIRAL*\nREELS banao",
+    "masterclassCta": "Free Masterclass Dekho",
+    "curriculumLink": "Curriculum dekho",
+    "creators": {
+      "count": "580+",
+      "label": "creators learning smarter"
+    },
+    "course": {
+      "chip": "Course • Lesson 0.1",
+      "lead": "Course ka pehla lesson free",
+      "note": "Login nahi chahiye • {min} min",
+      "cta": "Lesson 0.1 Free Dekho"
+    },
     "sub": "Sirf phone aur free AI tools se apna viral AI reel page banao — step by step, *Hinglish mein*.",
     "cta": "{price} mein Join Karo",
     "secondaryCta": "Free Lesson Dekho",
@@ -132,22 +145,34 @@
       {
         "icon": "sparkles",
         "title": "300+ Prompt Pack",
-        "desc": "Character, scenes, camera moves, emotions — copy-paste ready."
+        "desc": "Character, scenes, camera moves, emotions — copy-paste ready.",
+        "image": "/bonus/prompts.webp",
+        "tag": "300+ Ready Prompts",
+        "tagIcon": "download"
       },
       {
         "icon": "file-text",
         "title": "PDF Guide",
-        "desc": "Poora workflow ek jagah, offline padhne ke liye."
+        "desc": "Poora workflow ek jagah, offline padhne ke liye.",
+        "image": "/bonus/pdf-guide.webp",
+        "tag": "Step-by-Step Guide",
+        "tagIcon": "book-open"
       },
       {
         "icon": "layout-template",
         "title": "Story Templates",
-        "desc": "Mafia, action, emotional — fill-in-the-blank scripts."
+        "desc": "Mafia, action, emotional — fill-in-the-blank scripts.",
+        "image": "/bonus/story-templates.webp",
+        "tag": "Multiple Templates",
+        "tagIcon": "layers"
       },
       {
         "icon": "indian-rupee",
         "title": "Income Module",
-        "desc": "Rate card, brand pitch DM template, client work basics."
+        "desc": "Rate card, brand pitch DM template, client work basics.",
+        "image": "/bonus/income-module.webp",
+        "tag": "Monetize Your Skills",
+        "tagIcon": "chart-column"
       }
     ]
   },
