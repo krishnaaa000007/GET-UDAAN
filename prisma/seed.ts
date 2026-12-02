@@ -82,8 +82,8 @@ async function main() {
           position: li + 1,
           durationSec: l.durationSec,
           isFreePreview: !!l.isFreePreview,
-          videoProvider: "mux",
-          videoRef: null,
+          videoProvider: l.videoUrl ? "r2" : "mux",
+          videoRef: l.videoUrl ?? null,
           body: l.isFreePreview ? "Is lesson ke neeche downloads section mein 20 free prompts milenge." : null,
         },
       });

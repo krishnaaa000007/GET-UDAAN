@@ -58,7 +58,9 @@ export type CurriculumLesson = {
 
 export function CurriculumModule({ title, lessons, group, defaultOpen }: { title: string; lessons: CurriculumLesson[]; group?: string; defaultOpen?: boolean }) {
   const total = lessons.reduce((sum, l) => sum + (l.minutes ?? 0), 0);
-  const meta = `${lessons.length} ${ui.curriculum.lessons}${total ? ` • ${total} ${ui.curriculum.min}` : ""}`;
+  // Worksheets have no minutes, so they're listed but not counted as lessons.
+  const videoCount = lessons.filter((l) => l.minutes).length;
+  const meta = `${videoCount} ${ui.curriculum.lessons}${total ? ` • ${total} ${ui.curriculum.min}` : ""}`;
   return (
     <AccordionItem title={title} meta={meta} group={group} defaultOpen={defaultOpen}>
       <ul className="flex flex-col">

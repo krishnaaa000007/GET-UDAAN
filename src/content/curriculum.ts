@@ -11,7 +11,11 @@ export type LessonDef = {
   durationSec: number;
   isFreePreview?: boolean;
   isWorksheet?: boolean;
+  /** Public MP4 on R2. When set, the lesson plays it (provider "r2"); when unset, a video set in Admin is kept. */
+  videoUrl?: string;
 };
+
+const R2 = "https://pub-9e4ac3d519554bcd9873fd662b675f17.r2.dev/get-uddan-fullcource";
 
 export type ModuleDef = {
   /** Display number: 0 = Module 0, 1 = Module 1, … */
@@ -25,9 +29,9 @@ export const CURRICULUM: ModuleDef[] = [
     position: 0,
     title: "Start Here",
     lessons: [
-      { title: "Welcome: Get Udaan ka safar", durationSec: 180, isFreePreview: true },
-      { title: "Trend vs format: viral reel kaise padhein", durationSec: 180 },
-      { title: "Aapka 30-din ka Udaan plan", durationSec: 120 },
+      { title: "Welcome: Get Udaan ka safar", durationSec: 180, isFreePreview: true, videoUrl: `${R2}/Lesson_0.1_Welcome.mp4` },
+      { title: "Trend vs format: viral reel kaise padhein", durationSec: 180, videoUrl: `${R2}/Lesson_0.2_Trend_vs_Format.mp4` },
+      { title: "Aapka 30-din ka Udaan plan", durationSec: 120, videoUrl: `${R2}/Lesson_0.3_30-Din_Ka_Udaan_Plan.mp4` },
     ],
   },
   {

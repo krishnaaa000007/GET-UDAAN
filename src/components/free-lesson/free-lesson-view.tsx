@@ -32,7 +32,7 @@ export async function findFirstFreeLessonId(): Promise<string | null> {
 export async function FreeLessonView({ lessonId }: { lessonId: string }) {
   const lesson = await db.lesson.findUnique({
     where: { id: lessonId },
-    include: { module: { select: { course: { select: { modules: { orderBy: { position: "asc" }, select: { lessons: { where: { published: true }, orderBy: { position: "asc" }, select: { id: true } } } } } } } } },
+    include: { module: { select: { course: { select: { modules: { orderBy: { position: "asc" }, select: { lessons: { where: { published: true, durationSec: { gt: 0 } }, orderBy: { position: "asc" }, select: { id: true } } } } } } } } },
   });
   if (!lesson || !lesson.isFreePreview || !lesson.published) notFound();
 
@@ -40,7 +40,7 @@ export async function FreeLessonView({ lessonId }: { lessonId: string }) {
   const [source, products, settings] = await Promise.all([provider.getPlayback(ref), listProducts(), getSettings()]);
   const entry = products.find((p) => p.product.kind === "COURSE_TIER");
 
-  // Real numbers: how many lessons the course has, and how many are still locked for this viewer.
+  // Real numbers: how many video lessons the course has (worksheets have durationSec 0), and how many are still locked.
   const total = lesson.module.course.modules.reduce((n, m) => n + m.lessons.length, 0);
   const remaining = Math.max(0, total - 1);
   const price = entry ? formatINR(entry.price.amountPaise) : "";

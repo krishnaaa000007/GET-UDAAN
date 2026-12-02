@@ -484,14 +484,12 @@ export default async function LandingPage() {
           </ul>
           <div className="reveal mt-8 rounded-sheet border border-line bg-surface-raised p-4 md:p-8 shadow-card">
             <Accordion>
-              {course.modules.map((m, i) => {
-                const modMin = Math.round(m.lessons.filter((l) => l.durationSec > 0).reduce((s, l) => s + l.durationSec, 0) / 60);
-                return (
+              {course.modules.map((m, i) => (
                 <CurriculumModule
                   key={m.id}
                   group="curriculum"
                   defaultOpen={i === 0}
-                  title={`${c.curriculum.moduleLabel.replace("{n}", String(m.position)).replace("{title}", m.title)}${modMin > 0 ? ` · ${modMin} min` : ""}`}
+                  title={c.curriculum.moduleLabel.replace("{n}", String(m.position)).replace("{title}", m.title)}
                   lessons={m.lessons.map((l) => ({
                     title: l.title,
                     minutes: Math.round(l.durationSec / 60) || undefined,
@@ -499,7 +497,7 @@ export default async function LandingPage() {
                     href: l.isFreePreview ? `/preview/${l.id}` : undefined,
                   }))}
                 />
-              );})}
+              ))}
             </Accordion>
           </div>
         </Section>

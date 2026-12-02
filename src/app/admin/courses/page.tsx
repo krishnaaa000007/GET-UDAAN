@@ -18,7 +18,7 @@ export default async function AdminCourses() {
           {c.modules.map((m, mi) => (
             <details key={m.id} className="card p-4" open={mi === 0}>
               <summary className="cursor-pointer font-semibold">
-                {mi + 1}. {m.title} <span className="text-xs text-ink-muted">({m.lessons.length} lessons, min tier {m.minTier})</span>
+                {m.position}. {m.title} <span className="text-xs text-ink-muted">({m.lessons.length} lessons, min tier {m.minTier})</span>
               </summary>
               <div className="mt-3 space-y-3">
                 {m.lessons.map((l) => (
