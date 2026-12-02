@@ -229,7 +229,7 @@ export default async function LandingPage() {
           One set of elements; the grid puts them in order on a phone (text, video, offer) and in two columns on desktop. */}
       <section id="hero" className="hero-glow relative overflow-hidden">
         <FlightPath bend="right" />
-        <div className="container-page relative z-[1] grid gap-x-14 gap-y-7 pt-6 pb-8 lg:grid-cols-[1.02fr_1fr] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-y-10 lg:pt-14 lg:pb-12">
+        <div className="container-page relative z-[1] grid gap-x-14 gap-y-7 pt-6 pb-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-8 lg:gap-y-10 lg:pt-14 lg:pb-12">
           {/* Headline block. Phones: the creator photo stands on the right, poster style (reference 2). */}
           <div className="relative flex flex-col items-start lg:col-start-1 lg:row-start-1 lg:self-end">
             {c.hero.personUrl && (
@@ -262,12 +262,12 @@ export default async function LandingPage() {
             </p>
 
             {/* Desktop only: masterclass button + curriculum link, then the creators line */}
-            <div className="relative mt-8 hidden items-center gap-7 lg:flex">
-              <Button href="/masterclass" size="lg" arrow data-cta="hero_masterclass" className="!min-w-0 !px-7">
+            <div className="relative mt-8 hidden flex-wrap items-center gap-x-5 gap-y-4 whitespace-nowrap lg:flex">
+              <Button href="/masterclass" size="lg" arrow data-cta="hero_masterclass" className="!min-w-0 !px-6 xl:!px-7">
                 <Play aria-hidden className="mr-1 inline size-5 fill-current align-[-3px]" />
                 {c.hero.masterclassCta}
               </Button>
-              <a href="#curriculum" className="type-button group/cl inline-flex items-center gap-2 font-semibold text-ink underline decoration-gold decoration-[3px] underline-offset-[10px] hover:decoration-gold-deep">
+              <a href="#curriculum" className="group/cl inline-flex items-center gap-2 text-[16px] font-semibold text-ink underline decoration-gold decoration-[3px] underline-offset-[10px] hover:decoration-gold-deep">
                 {c.hero.curriculumLink}
                 <ArrowRight aria-hidden className="size-4 transition-transform group-hover/cl:translate-x-1" strokeWidth={2.5} />
               </a>
@@ -288,7 +288,7 @@ export default async function LandingPage() {
           </div>
 
           {/* The masterclass video in a white frame with a warm glow (reference 3). */}
-          <div className="relative w-full lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center">
+          <div className="relative w-full lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
             <Sparks className="absolute -top-14 left-[52%] hidden size-16 -rotate-6 lg:block" />
             <Sparks className="absolute -top-6 -left-8 size-10 -rotate-45 sm:hidden" />
             <div className="media-frame">
