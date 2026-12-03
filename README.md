@@ -87,7 +87,8 @@ All variables are in `.env.example` with comments. Summary:
 | `MUX_TOKEN_ID`, `MUX_TOKEN_SECRET`, `MUX_SIGNING_KEY_ID`, `MUX_SIGNING_KEY_PRIVATE` | videos | Without these, lessons play a public demo video |
 | `MUX_PLAYBACK_RESTRICTION_ID` | optional | Locks playback to your domain (Mux → Playback restrictions) |
 | `R2_*` | downloads | Cloudflare R2 bucket. Without it, files are served from `./storage` |
-| `RESEND_API_KEY`, `EMAIL_FROM` | email | Without it, emails go to `.local-mail/` |
+| `RESEND_API_KEY`, `EMAIL_FROM` | email | Without it, emails go to `.local-mail/`. `EMAIL_FROM` must be on your verified domain |
+| `EMAIL_REPLY_TO` | email (optional) | Where customer replies go, e.g. a Gmail. Empty = Admin → Settings → support email |
 | `NEXT_PUBLIC_META_PIXEL_ID`, `META_CAPI_ACCESS_TOKEN`, `NEXT_PUBLIC_GA4_ID`, `GA4_API_SECRET` | tracking | IDs can also be set in Admin → Settings |
 | `CRON_SECRET` | scheduled jobs | Protects `/api/cron/run` |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Sign in with Google (optional) | Hidden on the login page until both are set. Create at console.cloud.google.com → APIs & Services → Credentials → OAuth client (Web). The Authorized redirect URI must be exactly `${APP_URL}/auth/google/callback`. |

@@ -56,6 +56,8 @@ export const env = {
   },
   get resendKey() { return opt("RESEND_API_KEY"); },
   get emailFrom() { return opt("EMAIL_FROM") ?? "Get Udaan <onboarding@resend.dev>"; },
+  /** Inbox for customer replies (e.g. a Gmail). Falls back to Admin → Settings → support email. */
+  get emailReplyTo() { return opt("EMAIL_REPLY_TO"); },
   get adminEmail() { return opt("ADMIN_EMAIL"); },
   get metaPixelId() { return opt("NEXT_PUBLIC_META_PIXEL_ID"); },
   get metaCapiToken() { return opt("META_CAPI_ACCESS_TOKEN"); },
