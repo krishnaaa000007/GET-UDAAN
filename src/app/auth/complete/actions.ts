@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { requireUser } from "@/server/auth";
+import { requireUser, resolveHome } from "@/server/auth";
 
 const phoneSchema = z
   .string()
@@ -15,7 +15,7 @@ export async function savePhoneAction(form: FormData): Promise<void> {
   const phone = phoneSchema.safeParse(String(form.get("phone") ?? ""));
   if (!phone.success) redirect("/auth/complete?err=phone");
   await db.user.update({ where: { id: u.id }, data: { phone: phone.data } });
-  const nextRaw = String(form.get("next") ?? "/dashboard");
-  const next = nextRaw.startsWith("/") && !nextRaw.startsWith("//") ? nextRaw : "/dashboard";
-  redirect(next);
+  const nextRaw = String(form.get("next") ?? "/home");
+  const next = nextRaw.startsWith("/") && !nextRaw.startsWith("//") ? nextRaw : "/home";
+  redirect(await resolveHome(next, u.id));
 }

@@ -206,6 +206,24 @@ export async function requireUser(next?: string): Promise<CurrentUser> {
   redirect(`/login${q.size ? `?${q}` : ""}`);
 }
 
+/** Where a logged-in person belongs: admin → /admin, partner → /partner, everyone else → /dashboard.
+ *  `as` is the login tab they picked (student/partner); it never overrides admin. */
+export function homePathFor(roles: RoleName[], as?: "student" | "partner"): string {
+  if (roles.includes("ADMIN")) return "/admin";
+  if (as === "partner") return "/partner";
+  if (as === "student") return "/dashboard";
+  return roles.includes("PARTNER") ? "/partner" : "/dashboard";
+}
+
+/** Turns the "/home" placeholder (or "/home?as=…") into the person's real home; any other page is returned as is.
+ *  Used by server actions and pages, which should go straight to the final page instead of via the /home route. */
+export async function resolveHome(next: string, userId: string): Promise<string> {
+  if (next !== "/home" && !next.startsWith("/home?")) return next;
+  const as = new URLSearchParams(next.split("?")[1] ?? "").get("as");
+  const roles = (await db.userRole.findMany({ where: { userId }, select: { role: true } })).map((r) => r.role);
+  return homePathFor(roles, as === "student" || as === "partner" ? as : undefined);
+}
+
 export async function requireRole(role: RoleName, next?: string): Promise<CurrentUser> {
   const user = await requireUser(next);
   if (!user.roles.includes(role) && !user.roles.includes("ADMIN")) redirect("/dashboard?denied=1");

@@ -7,8 +7,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { buildAuthUrl, googleEnabled } from "@/server/google-oauth";
 
 export async function GET(req: NextRequest) {
-  const nextRaw = req.nextUrl.searchParams.get("next") ?? "/dashboard";
-  const next = nextRaw.startsWith("/") && !nextRaw.startsWith("//") ? nextRaw : "/dashboard";
+  const nextRaw = req.nextUrl.searchParams.get("next") ?? "/home";
+  const next = nextRaw.startsWith("/") && !nextRaw.startsWith("//") ? nextRaw : "/home";
   if (!googleEnabled()) return NextResponse.redirect(new URL(`/login?next=${encodeURIComponent(next)}`, req.url));
   const url = await buildAuthUrl(next);
   return NextResponse.redirect(url);

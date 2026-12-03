@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 import { redirect } from "next/navigation";
-import { requestOtp, verifyOtp } from "@/server/auth";
+import { requestOtp, resolveHome, verifyOtp } from "@/server/auth";
 import { RateLimitError } from "@/server/rate-limit";
 
 const emailSchema = z.string().trim().toLowerCase().email();
@@ -23,7 +23,7 @@ export async function sendCodeAction(_: unknown, form: FormData): Promise<{ ok: 
 /** Only allow redirects to our own pages (prevents open-redirect phishing). */
 function safeNext(next: unknown): string {
   const n = typeof next === "string" ? next : "";
-  return n.startsWith("/") && !n.startsWith("//") ? n : "/dashboard";
+  return n.startsWith("/") && !n.startsWith("//") ? n : "/home";
 }
 
 export async function verifyCodeAction(_: unknown, form: FormData): Promise<{ ok: boolean; error?: string }> {
@@ -38,5 +38,5 @@ export async function verifyCodeAction(_: unknown, form: FormData): Promise<{ ok
     throw e;
   }
   if (!result.ok) return { ok: false, error: result.error };
-  redirect(safeNext(form.get("next")));
+  redirect(await resolveHome(safeNext(form.get("next")), result.userId));
 }

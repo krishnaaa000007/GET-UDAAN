@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Logo } from "@/components/logo";
-import { getCurrentUser } from "@/server/auth";
+import { getCurrentUser, resolveHome } from "@/server/auth";
 import { googleEnabled } from "@/server/google-oauth";
 import { GoogleButton } from "@/components/auth/google-button";
 import { LoginForm } from "./login-form";
@@ -22,14 +22,12 @@ const MODES = {
   student: {
     title: "Login karein",
     sub: "Apne courses, progress aur downloads tak pahunchein.",
-    home: "/dashboard",
     newText: "Naye ho? Pehle course dekho",
     newHref: "/#pricing",
   },
   partner: {
     title: "Partner login",
     sub: "Apni sales, commission aur wallet dekhein.",
-    home: "/partner",
     newText: "Abhi partner nahi ho? Apply karo — free hai",
     newHref: "/partners#apply",
   },
@@ -40,9 +38,11 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const asked = typeof sp.next === "string" && sp.next.startsWith("/") && !sp.next.startsWith("//") ? sp.next : null;
   const mode: keyof typeof MODES = sp.as === "partner" || (!sp.as && asked?.startsWith("/partner")) ? "partner" : "student";
   const m = MODES[mode];
-  // A page that sent the person here wins; otherwise the tab decides where they land.
-  const next = asked && !(sp.as && (asked === "/dashboard" || asked === "/partner")) ? asked : m.home;
-  if (await getCurrentUser()) redirect(next);
+  // A page that sent the person here wins; otherwise /home sends them to their own app
+  // (admin → /admin, partner → /partner, student → /dashboard; a tab they clicked is passed along as a hint).
+  const next = asked && asked !== "/dashboard" && asked !== "/partner" ? asked : sp.as ? `/home?as=${mode}` : "/home";
+  const current = await getCurrentUser();
+  if (current) redirect(await resolveHome(next, current.id));
   const reason = typeof sp.reason === "string" ? REASONS[sp.reason] : undefined;
   const tabHref = (k: keyof typeof MODES) => `/login?as=${k}${asked && asked !== "/dashboard" && asked !== "/partner" ? `&next=${encodeURIComponent(asked)}` : ""}`;
 

@@ -123,7 +123,7 @@ export async function handleCallback(codeFromUrl: string | null, stateFromUrl: s
   if (!verified) return { ok: false, error: "This Google account's email is not verified." };
 
   const email = normalizeEmail(p.email);
-  const next = stored.next?.startsWith("/") && !stored.next.startsWith("//") ? stored.next : "/dashboard";
+  const next = stored.next?.startsWith("/") && !stored.next.startsWith("//") ? stored.next : "/home";
   // Link to an existing account on either Google sub or email; create otherwise. Name only filled if empty.
   const existing = await db.user.findFirst({ where: { OR: [{ googleSub: p.sub }, { email }] } });
   const user = existing

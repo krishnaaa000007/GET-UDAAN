@@ -4,13 +4,13 @@
  * Right side of the public header. The landing page is cached for speed, so the server can't know who is
  * logged in; this reads the harmless gu_in marker cookie in the browser instead:
  *  - logged out: Login + Join (as before)
- *  - logged in:  one "Mera account" button into the app
+ *  - logged in:  one "Mera account" button into the app (/home picks admin, partner or student app)
  * Before the browser has checked (first paint), it shows the logged-out version, which is also the
  * version search engines see.
  */
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClass } from "@/components/ui/button";
 import shell from "@/content/hi-Latn/shell.json";
 
 const subscribe = () => () => {};
@@ -21,9 +21,10 @@ export function AccountLinks() {
   const isIn = useSyncExternalStore(subscribe, loggedIn, () => false);
   if (isIn)
     return (
-      <Button href="/dashboard/profile" variant="secondary" size="sm" className="whitespace-nowrap" data-cta="header_account">
-        {h.account}
-      </Button>
+      // Plain <a> (full page load): /home is a redirect route, and the browser must follow it to show the right address.
+      <a href="/home" className={buttonClass({ variant: "secondary", size: "sm", className: "whitespace-nowrap" })} data-cta="header_account">
+        <span>{h.account}</span>
+      </a>
     );
   return (
     <div className="flex items-center gap-1 sm:gap-2">

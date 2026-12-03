@@ -5,7 +5,7 @@
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 
-export function GoogleButton({ next = "/dashboard", label = "Google se continue karein", className }: { next?: string; label?: string; className?: string }) {
+export function GoogleButton({ next = "/home", label = "Google se continue karein", className }: { next?: string; label?: string; className?: string }) {
   return (
     <Link
       href={`/auth/google/start?next=${encodeURIComponent(next)}`}

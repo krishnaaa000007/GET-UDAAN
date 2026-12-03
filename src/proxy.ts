@@ -7,6 +7,7 @@
  *  3. Partner invites (team): /partners?invite=CODE (or /j/CODE) → cookie gu_invite for 30 days,
  *     only when CODE belongs to an approved partner. Readable by the apply form (not secret).
  *  4. Saves UTM tags with the visitor; remembers ?coupon=CODE for checkout prefill.
+ *  5. A logged-in person opening "/" goes to /home, which sends them to their admin / partner / student app.
  */
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import { PARTNER_RULES } from "@/config/partners";
@@ -19,6 +20,11 @@ const REF_COOKIE_DAYS = PARTNER_RULES.refCookieDays; // 30 days (brief §1); the
 
 export async function proxy(req: NextRequest, event: NextFetchEvent) {
   const url = req.nextUrl;
+  // Logged in? The landing page is for visitors: send them straight into their own app (/home picks which).
+  // Only the bare "/" — a partner link like /?ref=CODE still opens the landing page and is still counted.
+  if (url.pathname === "/" && !url.search && req.cookies.get("gu_in")?.value === "1") {
+    return NextResponse.redirect(new URL("/home", req.url));
+  }
   const res = NextResponse.next();
   const secure = process.env.NODE_ENV === "production";
 
