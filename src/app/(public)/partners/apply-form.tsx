@@ -13,7 +13,9 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { ProgressBar } from "@/components/ui/data";
 import { Input, PhoneInput } from "@/components/ui/form";
+import { InstantApproval } from "@/components/help/instant-approval";
 import { PARTNER_RULES } from "@/config/partners";
+import type { SupportLinks } from "@/server/settings";
 import t from "@/content/hi-Latn/partner.json";
 import { applyAction, checkInviteAction } from "./actions";
 
@@ -43,13 +45,15 @@ function savedInviteCode(): string | null {
   return null;
 }
 
-export function ApplyForm() {
+/** support: the team's contact links, for the "instant approval" card after applying. */
+export function ApplyForm({ support }: { support?: { links: SupportLinks; number: string } }) {
   const [state, setState] = useState<{ ok: boolean; error?: string }>({ ok: false });
   const [pending, start] = useTransition();
   const [step, setStep] = useState(0);
   const [errors, setErrors] = useState<Errors>({});
   const [handle, setHandle] = useState("");
   const form = useRef<HTMLFormElement>(null);
+  const [sentEmail, setSentEmail] = useState("");
   // Invite: the confirmed inviter, what is typed in the box, and the live check result.
   const [invite, setInvite] = useState<Invite | null>(null);
   const [editing, setEditing] = useState(false);
@@ -96,6 +100,7 @@ export function ApplyForm() {
         <CircleCheck aria-hidden className="size-14 text-success" strokeWidth={1.5} />
         <h3 className="type-heading text-ink">{a.success.title}</h3>
         <p className="text-ink-muted">{a.success.text.replace("{approval}", PARTNER_RULES.approvalTargetHours)}</p>
+        {support && <InstantApproval links={support.links} number={support.number} email={sentEmail || undefined} />}
         <Button href="/free-lesson" variant="secondary">
           {a.success.cta}
         </Button>
@@ -131,6 +136,7 @@ export function ApplyForm() {
           return;
         }
         const data = new FormData(e.currentTarget);
+        setSentEmail(String(data.get("email") ?? "").trim());
         start(async () => setState(await applyAction(null, data)));
       }}
       noValidate className="flex flex-col gap-5 rounded-lg border border-line bg-surface-raised p-4 md:p-6 shadow-card">

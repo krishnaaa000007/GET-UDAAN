@@ -1,0 +1,72 @@
+{
+  "_note": "Help bot. The main questions come from the FAQ on the home page (landing.json) and the Partners page (partner.json), so answers stay the same everywhere. Below are only the EXTRA questions the bot adds. {placeholders} are filled from Admin → Settings.",
+  "open": "Help",
+  "openLabel": "Help aur sawaal kholo",
+  "close": "Help band karo",
+  "title": "Kaise *madad* karein?",
+  "sub": "Sawaal chuniye ya likhiye — jawab turant milega.",
+  "tabs": {
+    "label": "Kis baare mein sawaal hai?",
+    "student": "Course",
+    "partner": "Partner"
+  },
+  "search": "Apna sawaal likhiye…",
+  "searchLabel": "Sawaal search karo",
+  "noMatch": "Is sawaal ka jawab yahan nahi mila. Hamari team se seedha baat kariye — hum help karenge.",
+  "back": "Sab sawaal",
+  "stillStuck": "Jawab se kaam nahi bana?",
+  "talk": "Support Se Baat Karo",
+  "support": {
+    "title": "Support team se baat karo",
+    "sub": "Usually 24 ghante mein reply (Mon–Sat).",
+    "whatsapp": "WhatsApp Karo",
+    "call": "Call Karo",
+    "email": "Email Karo",
+    "waStudent": "Namaste Get Udaan team, mujhe course ke baare mein help chahiye:",
+    "waPartner": "Namaste Get Udaan team, mujhe partner program ke baare mein help chahiye:"
+  },
+  "student": [
+    {
+      "q": "Login kaise karein?",
+      "a": "Login page par apna email daaliye — 6 digit ka code email par aayega. Ya \"Google se login\" use kariye. Password ki zarurat nahi.",
+      "k": "login sign in account password"
+    },
+    {
+      "q": "Login code nahi aaya?",
+      "a": "Email ka Spam ya Promotions folder check kariye. 1–2 minute baad code dobara mangaiye. Phir bhi na aaye toh support se baat kariye.",
+      "k": "code otp email nahi aaya spam"
+    },
+    {
+      "q": "Payment ho gaya par course nahi dikh raha?",
+      "a": "Usi email se login kariye jo payment ke time daala tha — course wahi account mein hota hai. Payment ke baad email par login link bhi aata hai. Phir bhi na dikhe toh payment ka screenshot ke saath WhatsApp kariye.",
+      "k": "payment paise kate course nahi mila access"
+    },
+    {
+      "q": "Certificate milega?",
+      "a": "Haan. Course ke saare lessons complete karne par aapka certificate ban jaata hai, jise aap share kar sakte hain.",
+      "k": "certificate"
+    }
+  ],
+  "partner": [
+    {
+      "q": "Partner kaise banein?",
+      "a": "Partners page par apply form bhariye — bilkul free hai. Approve hote hi email aayega, aur aapka link aur coupon partner dashboard mein mil jaayega.",
+      "k": "apply join partner banna"
+    },
+    {
+      "q": "Approval kitne time mein hota hai?",
+      "a": "Usually {approval} ghante mein. Jaldi chahiye? Instant approval ke liye hamari team ko call ya WhatsApp kariye — neeche button hai.",
+      "k": "approval approve pending review instant time"
+    },
+    {
+      "q": "Commission ka paisa kab milta hai?",
+      "a": "Sale ke {release} baad commission aapke wallet mein aa jaati hai. Wallet se withdraw request kariye (minimum {min}) — paisa {payoutTime} mein aapke UPI par aata hai.",
+      "k": "payout withdraw wallet paisa kab upi payment"
+    },
+    {
+      "q": "Mera link aur coupon kahan milega?",
+      "a": "Approve hone ke baad partner dashboard ke Home par — wahi se link aur coupon copy karke share kariye.",
+      "k": "link coupon code share kahan"
+    }
+  ]
+}

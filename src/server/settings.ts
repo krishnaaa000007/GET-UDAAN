@@ -78,3 +78,17 @@ export function supportWhatsappHref(s: Pick<Settings, "supportWhatsapp">): strin
   const digits = s.supportWhatsapp.replace(/\D/g, "");
   return digits.length >= 10 ? `https://wa.me/${digits}` : undefined;
 }
+
+export type SupportLinks = { whatsapp?: string; call?: string; email?: string };
+
+/** WhatsApp (with a pre-filled message), call and email links for the support team. Each is left out when not set. */
+export function supportLinks(s: Pick<Settings, "supportWhatsapp" | "supportEmail">, waText?: string): SupportLinks {
+  const wa = supportWhatsappHref(s);
+  const digits = s.supportWhatsapp.replace(/\D/g, "");
+  const email = s.supportEmail.trim();
+  return {
+    whatsapp: wa && waText ? `${wa}?text=${encodeURIComponent(waText)}` : wa,
+    call: digits.length >= 10 ? `tel:+${digits}` : undefined,
+    email: email ? `mailto:${email}` : undefined,
+  };
+}

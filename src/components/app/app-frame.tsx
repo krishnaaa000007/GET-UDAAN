@@ -7,6 +7,7 @@
 import Link from "next/link";
 import { BookOpen, Compass, Crown, House, LogOut, MessageCircle, MessagesSquare, ReceiptIndianRupee, Shield, Sparkles, User, Users, Wallet } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { HelpBot } from "@/components/help/help-bot";
 import { Logo } from "@/components/logo";
 import t from "@/content/hi-Latn/student.json";
 import { cn } from "@/lib/cn";
@@ -190,6 +191,7 @@ export function AppFrame({
           </ul>
         </nav>
       )}
+      <HelpBot place="app" defaultTab={mode} />
     </div>
   );
 }

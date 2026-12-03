@@ -136,7 +136,17 @@
       "payoutLater": "UPI / bank details approval ke baad dashboard mein daaloge — abhi zaroorat nahi."
     },
     "terms": "Apply karke tum {link} se agree karte ho.",
-    "termsLink": "Partner Terms"
+    "termsLink": "Partner Terms",
+    "instant": {
+      "chip": "Instant approval",
+      "title": "Jaldi *approval* chahiye?",
+      "text": "Wait mat kariye — hamari team ko call ya WhatsApp kariye. Hum aapka page abhi dekh kar approval de denge.",
+      "whatsapp": "Instant Approval Pao",
+      "call": "Call Karo",
+      "numberLine": "Support: {number}",
+      "waText": "Namaste Get Udaan team, maine partner program ke liye apply kiya hai. Instant approval chahiye.",
+      "waEmail": "Mera email: {email}"
+    }
   },
   "dashboard": {
     "title": "Partner *dashboard*",

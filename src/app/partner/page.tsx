@@ -7,6 +7,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Crown, Lock, MousePointerClick, Percent, ShoppingBag, Trophy, UserPlus } from "lucide-react";
 import { AppFrame } from "@/components/app/app-frame";
+import { InstantApproval } from "@/components/help/instant-approval";
 import { EarningsChart } from "@/components/charts/earnings-chart";
 import { Accordion, AccordionItem } from "@/components/ui/accordion";
 import { Badge, EmptyState, Highlight, SpeedTrails } from "@/components/ui/basics";
@@ -21,7 +22,7 @@ import { formatINR } from "@/lib/money";
 import { formatIST, withinHours } from "@/lib/time";
 import { requireUser } from "@/server/auth";
 import { getEarningsByType, getPartnerDashboard, getPartnerLeaderboard, getPartnerTeam } from "@/server/partner-dashboard";
-import { getSettings, supportWhatsappHref } from "@/server/settings";
+import { getSettings, supportLinks, supportWhatsappHref } from "@/server/settings";
 import { CampaignLinkBuilder, CopyLine, CountUp, NewSalesBanner, PayoutDetailsForm, QuickActions, WithdrawForm } from "./client";
 
 export const metadata: Metadata = { title: "Partner dashboard", robots: { index: false } };
@@ -68,9 +69,22 @@ export default async function PartnerPage({ searchParams }: PageProps<"/partner"
         </div>
       </AppFrame>
     );
+  if (partnerRow.status === "PENDING") {
+    const s = await getSettings();
+    return (
+      <AppFrame user={user} mode="partner" partnerNav={false}>
+        <Notice title={D.pending.title} text={D.pending.text.replace("{approval}", PARTNER_RULES.approvalTargetHours)} />
+        <div className="flex justify-center pb-24">
+          <InstantApproval links={supportLinks(s)} number={s.supportWhatsapp} email={user.email} />
+        </div>
+      </AppFrame>
+    );
+  }
   if (partnerRow.status !== "APPROVED")
     return (
-      <AppFrame user={user} mode="partner" partnerNav={false}>{partnerRow.status === "PENDING" ? <Notice title={D.pending.title} text={D.pending.text.replace("{approval}", PARTNER_RULES.approvalTargetHours)} /> : <Notice title={D.rejected.title} text={partnerRow.adminNote} />}</AppFrame>
+      <AppFrame user={user} mode="partner" partnerNav={false}>
+        <Notice title={D.rejected.title} text={partnerRow.adminNote} />
+      </AppFrame>
     );
 
   const sp = await searchParams;
