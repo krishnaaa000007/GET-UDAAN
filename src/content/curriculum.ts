@@ -15,7 +15,7 @@ export type LessonDef = {
   videoUrl?: string;
 };
 
-const R2 = "https://pub-9e4ac3d519554bcd9873fd662b675f17.r2.dev/get-uddan-fullcource";
+const R2 = "https://media.getudaan.com/get-uddan-fullcource";
 
 export type ModuleDef = {
   /** Display number: 0 = Module 0, 1 = Module 1, … */
