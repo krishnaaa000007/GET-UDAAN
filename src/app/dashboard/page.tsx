@@ -34,9 +34,10 @@ export default async function StudentHome({ searchParams }: PageProps<"/dashboar
   const [learning, catalog, settings, sharedResult] = await Promise.all([getMyLearning(user.id), getCatalogFor(user.id), getSettings(), hasSharedResult(user.id)]);
   const { outlines, cont, streak, certificates, lessonsDone, lessonsTotal, planName } = learning;
 
-  // Nothing bought yet → the landing page is their home (the header there shows "Mera account").
+  // Nothing bought yet → Explore (inside the app) shows what they can buy. Never send a logged-in person to "/":
+  // the proxy sends them straight back here (redirect loop).
   // (If they were bounced from a page they are not allowed to open, Profile explains why.)
-  if (outlines.length === 0 && !project) redirect(sp.denied ? "/dashboard/profile?denied=1" : "/");
+  if (outlines.length === 0 && !project) redirect(sp.denied ? "/dashboard/profile?denied=1" : "/dashboard/explore");
 
   const firstName = user.name?.trim().split(/\s+/)[0];
   const main = outlines[0];
