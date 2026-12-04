@@ -50,12 +50,12 @@
   "partner": [
     {
       "q": "Partner kaise banein?",
-      "a": "Partners page par apply form bhariye — bilkul free hai. Approve hote hi email aayega, aur aapka link aur coupon partner dashboard mein mil jaayega.",
+      "a": "Partners page par apply form bhariye (bilkul free) aur email verify kariye. Partner dashboard turant khul jaata hai — wahi aapka link aur coupon milega.",
       "k": "apply join partner banna"
     },
     {
-      "q": "Approval kitne time mein hota hai?",
-      "a": "Usually {approval} ghante mein. Jaldi chahiye? Instant approval ke liye hamari team ko call ya WhatsApp kariye — neeche button hai.",
+      "q": "Kya approval ka wait karna padega?",
+      "a": "Nahi. Form bharne aur email verify karne ke baad partner account turant shuru ho jaata hai — koi wait nahi.",
       "k": "approval approve pending review instant time"
     },
     {
@@ -65,7 +65,7 @@
     },
     {
       "q": "Mera link aur coupon kahan milega?",
-      "a": "Approve hone ke baad partner dashboard ke Home par — wahi se link aur coupon copy karke share kariye.",
+      "a": "Partner dashboard ke Home par — wahi se link aur coupon copy karke share kariye.",
       "k": "link coupon code share kahan"
     }
   ]

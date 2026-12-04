@@ -10,11 +10,11 @@
       "items": [
         {
           "title": "Apply karo",
-          "desc": "2 minute ka form bharo. Hum tumhara page dekh kar reply karte hain."
+          "desc": "2 minute ka form bharo aur email verify karo. Partner account turant shuru — koi wait nahi."
         },
         {
           "title": "Link share karo",
-          "desc": "Approve hone par apna link aur coupon milta hai. Reel, story ya bio mein lagao."
+          "desc": "Dashboard mein turant apna link aur coupon milta hai. Reel, story ya bio mein lagao."
         },
         {
           "title": "Commission kamao",
@@ -57,7 +57,7 @@
       "items": [
         {
           "q": "Kitne followers chahiye?",
-          "a": "Koi fixed number nahi hai. Hum har application mein page aur content dekh kar decide karte hain."
+          "a": "Koi minimum nahi. Form bharo, email verify karo — partner account turant shuru ho jaata hai."
         },
         {
           "q": "Commission kis amount par milti hai?",
@@ -120,9 +120,11 @@
       "followers": "Followers ki sankhya daalo"
     },
     "success": {
-      "title": "Application mil gayi!",
-      "text": "Aapki application mil gayi. Usually {approval} ghante mein approval — approve hote hi email aayega.",
-      "cta": "Free Lesson Dekho"
+      "title": "Ho gaya!",
+      "toDashboard": "Aap ab Get Udaan partner ho. Partner dashboard khul raha hai…",
+      "toVerify": "Ek last step: apna email verify karo. Login page khul raha hai — wahan code mangao aur daalo, phir partner dashboard turant khulega.",
+      "ctaDashboard": "Partner Dashboard Kholo",
+      "ctaVerify": "Email Verify Karo"
     },
     "invite": {
       "invitedBy": "Aapko {name} ne invite kiya",
@@ -156,7 +158,7 @@
     },
     "pending": {
       "title": "Application *review* mein hai",
-      "text": "Usually {approval} ghante mein approval. Approve hote hi email aayega."
+      "text": "Aapne pehle bhi apply kiya tha, isliye hamari team ise ek baar dekhegi. Jaldi chahiye toh neeche se call ya WhatsApp kariye."
     },
     "rejected": {
       "title": "Application *approve* nahi hui"

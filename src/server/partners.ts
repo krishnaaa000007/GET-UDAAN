@@ -53,10 +53,23 @@ export const partnerApplicationSchema = z.object({
 });
 export type PartnerApplication = z.infer<typeof partnerApplicationSchema>;
 
-export async function submitPartnerApplication(data: PartnerApplication) {
-  const user = await findOrCreateUser(data.email, { name: data.name, phone: data.phone });
+/**
+ * Saves a partner application. No manual approval: when the email is already verified (the person is logged in,
+ * `verifiedUserId`), the partner is approved on the spot. Otherwise the application waits as PENDING until they
+ * verify their email with the login code; /partner then approves it (see autoApprovePartner). We never approve
+ * an email nobody has proved they own.
+ */
+export async function submitPartnerApplication(data: PartnerApplication, verifiedUserId?: string) {
+  const verified = verifiedUserId ? await db.user.findUnique({ where: { id: verifiedUserId } }) : null;
+  // Logged in: the application is always for their own account (the email field is ignored).
+  const user = verified ?? (await findOrCreateUser(data.email, { name: data.name, phone: data.phone }));
   const existing = await db.partner.findUnique({ where: { userId: user.id } });
-  if (existing && existing.status !== "REJECTED") return { ok: false as const, error: "Is email se application pehle se hai." };
+  if (existing?.status === "APPROVED") return { ok: true as const, approved: true, email: user.email };
+  if (existing && existing.status !== "REJECTED") {
+    // Applied before but never verified: verifying now approves it.
+    if (verified && existing.status === "PENDING") return { ok: true as const, approved: await autoApprovePartner(user.id), email: user.email };
+    return { ok: false as const, error: "Is email se application pehle se hai. Login karke partner dashboard kholiye." };
+  }
 
   const fields = {
     displayName: data.name,
@@ -74,10 +87,28 @@ export async function submitPartnerApplication(data: PartnerApplication) {
   };
   const partnerRow = existing ? await db.partner.update({ where: { id: existing.id }, data: fields }) : await db.partner.create({ data: { userId: user.id, ...fields } });
 
-  await notify(data.email, "partnerApplicationReceived", { name: data.name });
-  if (env.adminEmail)
-    await notify(env.adminEmail, "adminNewPartnerApplication", { name: data.name, instagram: data.instagramHandle, followers: data.followers, adminUrl: `${env.appUrl}/admin/partners/review?t=${encodeURIComponent(partnerDecisionToken(partnerRow.id))}` });
-  return { ok: true as const };
+  // Someone the team rejected before goes back to manual review instead of being approved automatically.
+  if (existing?.status === "REJECTED") {
+    await notify(user.email, "partnerApplicationReceived", { name: data.name });
+    if (env.adminEmail)
+      await notify(env.adminEmail, "adminNewPartnerApplication", { name: data.name, instagram: data.instagramHandle, followers: data.followers, adminUrl: `${env.appUrl}/admin/partners/review?t=${encodeURIComponent(partnerDecisionToken(partnerRow.id))}` });
+    return { ok: true as const, approved: false, email: user.email };
+  }
+  return { ok: true as const, approved: verified ? await autoApprovePartner(user.id) : false, email: user.email };
+}
+
+/**
+ * Approves this user's PENDING application without an admin — call only once their email is verified
+ * (they are logged in). A re-application after a rejection (it keeps the rejection note) is left for the team.
+ * Returns true when the user is an approved partner afterwards.
+ */
+export async function autoApprovePartner(userId: string): Promise<boolean> {
+  const p = await db.partner.findUnique({ where: { userId }, select: { id: true, status: true, adminNote: true } });
+  if (!p) return false;
+  if (p.status === "APPROVED") return true;
+  if (p.status !== "PENDING" || p.adminNote) return false;
+  await approvePartner(null, p.id);
+  return true;
 }
 
 /** Approved partner for an invite code, or null. Never the applicant themself. */
@@ -99,7 +130,8 @@ async function uniqueCode(base: string): Promise<string> {
   throw new Error("could not generate a unique partner code");
 }
 
-export async function approvePartner(adminId: string, partnerId: string, requestedCode?: string) {
+/** adminId null = approved automatically (no admin involved). */
+export async function approvePartner(adminId: string | null, partnerId: string, requestedCode?: string) {
   const p = await db.partner.findUniqueOrThrow({ where: { id: partnerId }, include: { user: true } });
   const settings = await getSettings();
   const code = p.code ?? (await uniqueCode(normalizeCode(requestedCode) ?? p.instagramHandle));
@@ -120,7 +152,7 @@ export async function approvePartner(adminId: string, partnerId: string, request
     });
     const hasCoupon = await tx.coupon.findFirst({ where: { partnerId: p.id } });
     if (!hasCoupon) await tx.coupon.create({ data: { code, kind: "PERCENT", value: settings.partnerCouponDiscountBps, partnerId: p.id } });
-    await audit({ actorId: adminId, action: "partner.approve", entity: "Partner", entityId: p.id, before: { status: p.status }, after: { status: "APPROVED", code } }, tx);
+    await audit({ actorId: adminId, action: adminId ? "partner.approve" : "partner.auto_approve", entity: "Partner", entityId: p.id, before: { status: p.status }, after: { status: "APPROVED", code } }, tx);
   });
   await addRole(p.userId, "PARTNER");
   await notify(p.user.email, "partnerApproved", {

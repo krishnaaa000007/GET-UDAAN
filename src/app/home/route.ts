@@ -5,7 +5,7 @@
  * ?as=student|partner (the login page tabs) picks between dashboard and partner app; admins always go to /admin.
  */
 import { NextResponse, type NextRequest } from "next/server";
-import { getCurrentUser, homePathFor, LOGGED_IN_HINT } from "@/server/auth";
+import { getCurrentUser, LOGGED_IN_HINT, resolveHome } from "@/server/auth";
 
 export async function GET(req: NextRequest) {
   const user = await getCurrentUser();
@@ -16,5 +16,5 @@ export async function GET(req: NextRequest) {
     return res;
   }
   const as = req.nextUrl.searchParams.get("as");
-  return NextResponse.redirect(new URL(homePathFor(user.roles, as === "student" || as === "partner" ? as : undefined), req.url));
+  return NextResponse.redirect(new URL(await resolveHome(as ? `/home?as=${as}` : "/home", user.id), req.url));
 }

@@ -221,6 +221,12 @@ export async function resolveHome(next: string, userId: string): Promise<string>
   if (next !== "/home" && !next.startsWith("/home?")) return next;
   const as = new URLSearchParams(next.split("?")[1] ?? "").get("as");
   const roles = (await db.userRole.findMany({ where: { userId }, select: { role: true } })).map((r) => r.role);
+  // Someone who applied as a partner but never verified their email: logging in verifies it, so switch the
+  // partner account on now and open the partner app (no admin approval). Dynamic import: partners.ts imports this file.
+  if (!roles.includes("ADMIN") && !roles.includes("PARTNER") && as !== "student") {
+    const { autoApprovePartner } = await import("@/server/partners");
+    if (await autoApprovePartner(userId)) return "/partner";
+  }
   return homePathFor(roles, as === "student" || as === "partner" ? as : undefined);
 }
 

@@ -5,6 +5,7 @@
  */
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Crown, Lock, MousePointerClick, Percent, ShoppingBag, Trophy, UserPlus } from "lucide-react";
 import { AppFrame } from "@/components/app/app-frame";
 import { InstantApproval } from "@/components/help/instant-approval";
@@ -21,6 +22,7 @@ import { PARTNER_RULES, releaseLabel } from "@/config/partners";
 import { formatINR } from "@/lib/money";
 import { formatIST, withinHours } from "@/lib/time";
 import { requireUser } from "@/server/auth";
+import { autoApprovePartner } from "@/server/partners";
 import { getEarningsByType, getPartnerDashboard, getPartnerLeaderboard, getPartnerTeam } from "@/server/partner-dashboard";
 import { getSettings, supportLinks, supportWhatsappHref } from "@/server/settings";
 import { CampaignLinkBuilder, CopyLine, CountUp, NewSalesBanner, PayoutDetailsForm, QuickActions, WithdrawForm } from "./client";
@@ -69,11 +71,14 @@ export default async function PartnerPage({ searchParams }: PageProps<"/partner"
         </div>
       </AppFrame>
     );
+  // No manual approval: a logged-in person has verified their email, so their pending application is approved now.
+  // (autoApprovePartner leaves a re-application after a rejection for the team.)
+  if (partnerRow.status === "PENDING" && (await autoApprovePartner(user.id))) redirect("/partner");
   if (partnerRow.status === "PENDING") {
     const s = await getSettings();
     return (
       <AppFrame user={user} mode="partner" partnerNav={false}>
-        <Notice title={D.pending.title} text={D.pending.text.replace("{approval}", PARTNER_RULES.approvalTargetHours)} />
+        <Notice title={D.pending.title} text={D.pending.text} />
         <div className="flex justify-center pb-24">
           <InstantApproval links={supportLinks(s)} number={s.supportWhatsapp} email={user.email} />
         </div>

@@ -95,7 +95,7 @@ export default async function LegalPage({ params }: PageProps<"/legal/[page]">) 
       <>
         <P>These terms apply to everyone in the {seller} partner (affiliate) programme, together with our general Terms of Use.</P>
         <H>Joining</H>
-        <P>Joining is free — there is no fee, purchase or deposit needed to become or stay a partner. We review every application and may approve or reject it. You must give true details.</P>
+        <P>Joining is free — there is no fee, purchase or deposit needed to become or stay a partner. Your partner account is activated as soon as you apply and verify your email; there is no waiting for approval. We may still suspend or remove a partner account that breaks these terms. You must give true details.</P>
         <H>What you earn</H>
         <P>
           You earn a commission on each course sale made through your link or your partner coupon. The commission is your rate (shown in your dashboard for each product) × the amount the buyer paid after GST and the payment gateway fee. A sale is

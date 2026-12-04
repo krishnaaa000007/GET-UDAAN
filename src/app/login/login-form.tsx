@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { sendCodeAction, verifyCodeAction } from "./actions";
 
 export function LoginForm({ next }: { next: string }) {
@@ -8,13 +8,23 @@ export function LoginForm({ next }: { next: string }) {
   const [verify, verifyAction, verifying] = useActionState(verifyCodeAction, { ok: false });
   const [editEmail, setEditEmail] = useState(false);
   const step = sent.ok && !editEmail ? "code" : "email";
+  const emailRef = useRef<HTMLInputElement>(null);
+
+  // Coming from the partner form: pre-fill the email they just applied with (saved in sessionStorage there).
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem("gu_login_email");
+      if (saved && emailRef.current && !emailRef.current.value) emailRef.current.value = saved;
+      sessionStorage.removeItem("gu_login_email");
+    } catch {}
+  }, []);
 
   if (step === "email") {
     return (
       <form action={(f) => { setEditEmail(false); sendAction(f); }} className="space-y-4">
         <label className="block">
           <span className="mb-1.5 block text-sm text-ink-muted">Email address</span>
-          <input name="email" type="email" inputMode="email" autoComplete="email" required className="field" placeholder="aap@gmail.com" defaultValue={sent.email} />
+          <input ref={emailRef} name="email" type="email" inputMode="email" autoComplete="email" required className="field" placeholder="aap@gmail.com" defaultValue={sent.email} />
         </label>
         {sent.error && <p className="text-sm text-fire">{sent.error}</p>}
         <button className="btn-gold w-full" disabled={sending}>

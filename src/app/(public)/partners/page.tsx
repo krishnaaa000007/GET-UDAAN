@@ -15,7 +15,7 @@ import { PARTNER_RULES, releaseLabel } from "@/config/partners";
 import { formatINR } from "@/lib/money";
 import { listProducts } from "@/server/catalog";
 import { evaluateCoupon } from "@/server/pricing";
-import { getSettings, supportLinks } from "@/server/settings";
+import { getSettings } from "@/server/settings";
 import { ApplyForm } from "./apply-form";
 import { CommissionCalculator } from "./calculator";
 
@@ -161,7 +161,7 @@ export default async function PartnersPage() {
       <section id="apply" className="scroll-mt-16 border-t border-line py-12 md:py-20">
         <div className="mx-auto flex w-full max-w-xl flex-col gap-6 px-4">
           <SectionHeader heading={t.apply.title} sub={t.apply.sub} />
-          <ApplyForm support={{ links: supportLinks(s), number: s.supportWhatsapp }} />
+          <ApplyForm />
         </div>
       </section>
     </main>
