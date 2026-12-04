@@ -187,7 +187,11 @@
     }
   },
   "app": {
-    "levelUp": { "title": "Level up!", "text": "Aur lessons poore karo, aage badho.", "label": "Course progress" },
+    "levelUp": {
+      "title": "Level up!",
+      "text": "Aur lessons poore karo, aage badho.",
+      "label": "Course progress"
+    },
     "student": "Student",
     "partner": "Partner",
     "switchLabel": "Mode badlo",
@@ -232,7 +236,13 @@
       "partnerCta": "Partner Program dekho"
     },
     "more": "Get Udaan ke aur *courses*",
-    "explore": "Explore karo"
+    "explore": "Explore karo",
+    "start": {
+      "eyebrow": "Shuruaat yahan se",
+      "title": "Pehla lesson *free* dekho",
+      "text": "Abhi aapke paas koi course nahi hai. Free lesson dekho — pasand aaye toh neeche se course join karo.",
+      "cta": "Free Lesson Dekho"
+    }
   },
   "coursesPage": {
     "title": "Mere *courses*",

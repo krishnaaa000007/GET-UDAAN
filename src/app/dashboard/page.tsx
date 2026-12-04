@@ -34,10 +34,11 @@ export default async function StudentHome({ searchParams }: PageProps<"/dashboar
   const [learning, catalog, settings, sharedResult] = await Promise.all([getMyLearning(user.id), getCatalogFor(user.id), getSettings(), hasSharedResult(user.id)]);
   const { outlines, cont, streak, certificates, lessonsDone, lessonsTotal, planName } = learning;
 
-  // Nothing bought yet → Explore (inside the app) shows what they can buy. Never send a logged-in person to "/":
-  // the proxy sends them straight back here (redirect loop).
+  // Nothing bought yet: Home still opens (a "start here" card + what they can buy). Never redirect a logged-in
+  // person to "/": the proxy sends them straight back here (redirect loop).
   // (If they were bounced from a page they are not allowed to open, Profile explains why.)
-  if (outlines.length === 0 && !project) redirect(sp.denied ? "/dashboard/profile?denied=1" : "/dashboard/explore");
+  const ownsNothing = outlines.length === 0 && !project;
+  if (ownsNothing && sp.denied) redirect("/dashboard/profile?denied=1");
 
   const firstName = user.name?.trim().split(/\s+/)[0];
   const main = outlines[0];
@@ -87,6 +88,17 @@ export default async function StudentHome({ searchParams }: PageProps<"/dashboar
             <h2 className="type-title text-ink">{d.complete.title}</h2>
             <Button href={`/certificate/${finished.enrollment.id}`} size="lg" block arrow className="md:w-auto">
               {d.complete.cta}
+            </Button>
+          </section>
+        ) : ownsNothing ? (
+          <section className="flex flex-col items-start gap-3 rounded-lg border-2 border-gold bg-gold-soft p-5 md:p-6">
+            <p className="type-label inline-flex rounded-pill bg-gold-chip px-3 py-1 text-on-gold">{h.start.eyebrow}</p>
+            <h2 className="type-title text-ink">
+              <Highlight text={h.start.title} />
+            </h2>
+            <p className="text-ink-muted">{h.start.text}</p>
+            <Button href="/free-lesson" size="lg" block arrow className="md:w-auto" data-cta="home_free_lesson">
+              {h.start.cta}
             </Button>
           </section>
         ) : null}
