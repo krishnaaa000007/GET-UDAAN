@@ -37,7 +37,10 @@ export default async function AdminPartners() {
   };
 
   const earnedBy = new Map(earned.map((e) => [e.partnerId, e._sum.amountPaise ?? 0]));
-  const pending = partners.filter((p) => p.status === "PENDING");
+  // New applications approve themselves once the email is verified. Only re-applications after a rejection
+  // (they keep the rejection reason in adminNote) wait for a person.
+  const pending = partners.filter((p) => p.status === "PENDING" && p.adminNote);
+  const unverified = partners.filter((p) => p.status === "PENDING" && !p.adminNote);
   const others = partners.filter((p) => p.status !== "PENDING");
 
   return (
@@ -45,10 +48,11 @@ export default async function AdminPartners() {
       <h1 className="font-display text-3xl">Partners</h1>
 
       <section>
-        <h2 className="mb-3 font-semibold">
-          Applications ({pending.length}) <span className="text-sm font-normal text-ink-muted">— target: approve within {PARTNER_RULES.approvalTargetHours} hours, oldest first</span>
-        </h2>
-        {pending.length === 0 && <p className="text-sm text-ink-muted">No pending applications.</p>}
+        <h2 className="font-semibold">Re-applications to review ({pending.length})</h2>
+        <p className="mb-3 text-sm text-ink-muted">
+          New partners are approved automatically once they verify their email. Only people who re-apply after a rejection wait here — oldest first.
+        </p>
+        {pending.length === 0 && <p className="text-sm text-ink-muted">Nothing to review.</p>}
         <div className="grid gap-3 md:grid-cols-2">
           {pending.map((p) => (
             <div key={p.id} className="card p-4">
@@ -60,6 +64,7 @@ export default async function AdminPartners() {
                 <a className="text-gold-text underline" href={`https://instagram.com/${p.instagramHandle}`} target="_blank" rel="noopener">@{p.instagramHandle}</a> • {p.followers.toLocaleString("en-IN")} followers
               </p>
               <p className="text-xs text-ink-muted">{p.niche} • {p.user.email} • {p.phone} • applied {formatIST(p.createdAt, "date")}</p>
+              <p className="mt-1 text-xs text-ink-muted">Rejected before: {p.adminNote}</p>
               <form action={approvePartnerAction} className="mt-3 flex gap-2">
                 <input type="hidden" name="partnerId" value={p.id} />
                 <input name="code" placeholder="Code (auto from handle)" className="field min-h-10 text-sm uppercase" />
@@ -74,6 +79,23 @@ export default async function AdminPartners() {
           ))}
         </div>
       </section>
+
+      {unverified.length > 0 && (
+        <section>
+          <h2 className="font-semibold">Waiting for email verification ({unverified.length})</h2>
+          <p className="mb-3 text-sm text-ink-muted">These approve themselves when the person logs in with their email code. Nothing to do.</p>
+          <ul className="card divide-y divide-line text-sm">
+            {unverified.map((p) => (
+              <li key={p.id} className="flex flex-wrap justify-between gap-2 px-4 py-2.5">
+                <span>
+                  {p.displayName} <span className="text-xs text-ink-muted">@{p.instagramHandle} • {p.user.email}</span>
+                </span>
+                <span className="text-xs text-ink-muted">applied {formatIST(p.createdAt, "datetime")}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section>
         <h2 className="mb-3 font-semibold">All partners</h2>
