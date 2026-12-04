@@ -17,7 +17,8 @@ type PlayerProps = React.ComponentProps<typeof ProtectedPlayer>;
  * Video (sticks to the top of the phone screen while you scroll the notes) +
  * a row with the "Mark complete" toggle and the next-lesson button.
  */
-export function LessonPlayer({ nextHref, initialCompleted, header, ...player }: PlayerProps & { nextHref: string | null; initialCompleted: boolean; header: ReactNode }) {
+/** joinHref: set for people who haven't bought — when no next lesson is open, the main button becomes "Join karke unlock karo". */
+export function LessonPlayer({ nextHref, joinHref, initialCompleted, header, ...player }: PlayerProps & { nextHref: string | null; joinHref?: string; initialCompleted: boolean; header: ReactNode }) {
   const router = useRouter();
   const [done, setDone] = useState(initialCompleted);
   const [justFinished, setJustFinished] = useState(false);
@@ -74,8 +75,12 @@ export function LessonPlayer({ nextHref, initialCompleted, header, ...player }: 
             </span>
             {done ? t.lesson.completed : t.lesson.markComplete}
           </button>
-          <Button href={nextHref ?? "/dashboard"} arrow className="sm:flex-1" data-cta={nextHref ? "lesson_next" : "lesson_to_dashboard"}>
-            {nextHref ? t.lesson.next : t.lesson.toDashboard}
+          <Button
+            href={nextHref ?? joinHref ?? "/dashboard"}
+            arrow
+            className="sm:flex-1"
+            data-cta={nextHref ? "lesson_next" : joinHref ? "lesson_unlock_main" : "lesson_to_dashboard"}>
+            {nextHref ? t.lesson.next : joinHref ? t.lesson.locked.cta : t.lesson.toDashboard}
           </Button>
         </div>
       </div>

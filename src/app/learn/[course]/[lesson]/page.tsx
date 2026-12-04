@@ -7,14 +7,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ArrowLeft, Download } from "lucide-react";
+import { ArrowLeft, Download, Lock } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { Accordion, CurriculumModule } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { ProgressBar } from "@/components/ui/data";
 import t from "@/content/hi-Latn/student.json";
 import { requireUser } from "@/server/auth";
-import { getProductWithPrice } from "@/server/catalog";
+import { getProductWithPrice, listProducts } from "@/server/catalog";
 import { getCourseOutline, getLessonForPlayback, tierAllows } from "@/server/learning";
 import { LessonDrawer, LessonPlayer } from "./lesson-client";
 
@@ -31,7 +31,12 @@ export default async function LessonPage({ params }: PageProps<"/learn/[course]/
   const idx = outline.lessons.findIndex((l) => l.id === lessonId);
   if (idx === -1) notFound();
   const current = outline.lessons[idx];
-  if (!current.unlocked) redirect(outline.enrollment ? `/checkout/pro` : `/#pricing`);
+  // Where a locked lesson leads: the upgrade for buyers, the entry course for everyone else.
+  // (Never "/": a logged-in person is sent from there back into the app.)
+  const entry = outline.enrollment ? null : (await listProducts()).find((p) => p.product.kind === "COURSE_TIER");
+  const joinHref = outline.enrollment ? "/checkout/pro" : entry ? `/checkout/${entry.product.slug}` : "/dashboard/explore";
+  if (!current.unlocked) redirect(joinHref);
+  const lockedCount = outline.lessons.filter((l) => !l.unlocked && l.durationSec > 0).length;
 
   const view = await getLessonForPlayback(lessonId, user);
   if (!view) redirect("/dashboard");
@@ -51,6 +56,18 @@ export default async function LessonPage({ params }: PageProps<"/learn/[course]/
         <p className="font-semibold text-ink">{outline.course.title}</p>
         <ProgressBar value={outline.percent} />
       </div>
+      {lockedCount > 0 && (
+        <div className="flex flex-col gap-2 rounded-md border border-gold/60 bg-gold-soft p-3">
+          <p className="flex items-center gap-2 font-semibold text-ink">
+            <Lock aria-hidden className="size-4 flex-none" strokeWidth={2.5} />
+            {L.locked.title.replace("{n}", String(lockedCount))}
+          </p>
+          <p className="type-small text-ink-muted">{L.locked.text}</p>
+          <Button href={joinHref} variant="secondary" size="sm" arrow block data-cta="lesson_unlock">
+            {L.locked.cta}
+          </Button>
+        </div>
+      )}
       <Accordion>
         {outline.modules.map((m, mi) => (
           <CurriculumModule
@@ -65,6 +82,7 @@ export default async function LessonPage({ params }: PageProps<"/learn/[course]/
               current: l.id === lessonId,
               href: l.unlocked ? href(l.id) : undefined,
             }))}
+            lockedHref={lockedCount > 0 ? joinHref : undefined}
           />
         ))}
       </Accordion>
@@ -84,6 +102,7 @@ export default async function LessonPage({ params }: PageProps<"/learn/[course]/
             title={view.lesson.title}
             viewerId={user.id}
             nextHref={next ? href(next.id) : null}
+            joinHref={lockedCount > 0 ? joinHref : undefined}
             initialCompleted={current.completed}
             header={
               <div className="flex flex-col gap-1">

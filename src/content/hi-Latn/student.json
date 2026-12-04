@@ -118,6 +118,11 @@
       "title": "Apna page hamari team se banwana hai?",
       "text": "Character design, pehli videos aur growth plan — hamari team ke saath.",
       "cta": "{name} Dekho"
+    },
+    "locked": {
+      "title": "{n} lessons abhi locked hain",
+      "text": "Course join karo aur saare lessons turant unlock karo.",
+      "cta": "Join Karke Unlock Karo"
     }
   },
   "certificate": {

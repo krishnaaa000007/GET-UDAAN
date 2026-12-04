@@ -56,13 +56,43 @@ export type CurriculumLesson = {
   href?: string;
 };
 
-export function CurriculumModule({ title, lessons, group, defaultOpen }: { title: string; lessons: CurriculumLesson[]; group?: string; defaultOpen?: boolean }) {
+export function CurriculumModule({
+  title,
+  lessons,
+  group,
+  defaultOpen,
+  lockedHref,
+}: {
+  title: string;
+  lessons: CurriculumLesson[];
+  group?: string;
+  defaultOpen?: boolean;
+  /** For people who haven't bought: locked rows link here (the join page) and a fully locked module gets a "Locked" chip. */
+  lockedHref?: string;
+}) {
+  const allLocked = !!lockedHref && lessons.length > 0 && lessons.every((l) => l.state === "locked");
   const total = lessons.reduce((sum, l) => sum + (l.minutes ?? 0), 0);
   // Worksheets have no minutes, so they're listed but not counted as lessons.
   const videoCount = lessons.filter((l) => l.minutes).length;
   const meta = `${videoCount} ${ui.curriculum.lessons}${total ? ` • ${total} ${ui.curriculum.min}` : ""}`;
   return (
-    <AccordionItem title={title} meta={meta} group={group} defaultOpen={defaultOpen}>
+    <AccordionItem
+      title={
+        allLocked ? (
+          <span className="flex flex-wrap items-center gap-2">
+            {title}
+            <span className="type-label inline-flex items-center gap-1 rounded-pill bg-surface-sunken px-2 py-0.5 text-ink-muted">
+              <Lock aria-hidden className="size-3.5" strokeWidth={2.5} />
+              {ui.curriculum.lockedModule}
+            </span>
+          </span>
+        ) : (
+          title
+        )
+      }
+      meta={meta}
+      group={group}
+      defaultOpen={defaultOpen}>
       <ul className="flex flex-col">
         {lessons.map((l) => {
           const row = (
@@ -90,6 +120,10 @@ export function CurriculumModule({ title, lessons, group, defaultOpen }: { title
             <li key={l.title}>
               {l.href && l.state !== "locked" ? (
                 <Link href={l.href} aria-current={l.current ? "page" : undefined} className={cn(cls, "rounded-sm")}>
+                  {row}
+                </Link>
+              ) : l.state === "locked" && lockedHref ? (
+                <Link href={lockedHref} className={cn(cls, "rounded-sm hover:text-ink")} data-cta="lesson_locked_row">
                   {row}
                 </Link>
               ) : (
